@@ -314,40 +314,71 @@
   </footer>
 
   <script>
-    function tokenizeAndEmbed() {
+    async function tokenizeAndEmbed() {
       const text = document.getElementById('textInput').value.trim();
       if (!text) return;
-      const words = text.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\s+/);
+
       const list = document.getElementById('tokenList');
-      list.innerHTML = '<span class="token-chip special">[CLS]</span>';
-      words.forEach(w => {
-        list.innerHTML += `<span class="token-chip">${w}</span>`;
-      });
-      list.innerHTML += '<span class="token-chip special">[SEP]</span>';
+      const box = document.getElementById('matrixBox');
+      box.innerText = 'Encoding WordPiece tokens into 768-D L2-unit vector...';
 
-      // Generate simulated 768-D vector
-      let vectorVals = [];
-      for (let i = 0; i < 24; i++) {
-        vectorVals.push((Math.random() * 2 - 1).toFixed(4));
+      try {
+        const resp = await fetch('/api/embed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Encoding failed');
+
+        list.innerHTML = '';
+        data.tokens.forEach(tok => {
+          const cls = tok.is_special ? 'token-chip special' : 'token-chip';
+          list.innerHTML += `<span class="${cls}" title="Vocab ID: ${tok.id}">${tok.token} <small style="opacity:0.65;">#${tok.id}</small></span>`;
+        });
+
+        box.innerText =
+          `dim=${data.dim} | ||v||₂=${data.l2_norm} | mean=${data.stats.mean} | std=${data.stats.std}\n` +
+          `[${data.vector_preview.join(', ')}, ... +${data.dim - data.vector_preview.length} dimensions]`;
+      } catch (err) {
+        box.innerText = `Error: ${err.message}`;
       }
-      document.getElementById('matrixBox').innerText = '[' + vectorVals.join(', ') + `, ... +744 dimensions]`;
     }
 
-    function calcSimilarity() {
-      const a = document.getElementById('sentA').value.toLowerCase().split(/\s+/);
-      const b = document.getElementById('sentB').value.toLowerCase().split(/\s+/);
-      const common = a.filter(w => b.includes(w)).length;
-      const union = new Set([...a, ...b]).size;
-      const jaccard = union ? common / union : 0.5;
-      const sim = Math.min(0.96, Math.max(0.35, 0.45 + jaccard * 0.55 + (Math.random() * 0.08 - 0.04)));
-      const pct = (sim * 100).toFixed(1);
+    async function calcSimilarity() {
+      const textA = document.getElementById('sentA').value.trim();
+      const textB = document.getElementById('sentB').value.trim();
+      if (!textA || !textB) return;
 
-      document.getElementById('simVal').innerText = `${sim.toFixed(3)} (${pct}%)`;
-      document.getElementById('simBar').style.width = pct + '%';
-      document.getElementById('simExpl').innerText = sim > 0.75 
-        ? "High semantic proximity: Models produce nearly aligned directional vectors in 768-D latent space."
-        : "Moderate semantic distance: Distinct context and entity tokens identified.";
+      const valEl = document.getElementById('simVal');
+      const barEl = document.getElementById('simBar');
+      const explEl = document.getElementById('simExpl');
+      valEl.innerText = 'Computing...';
+
+      try {
+        const resp = await fetch('/api/similarity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text_a: textA, text_b: textB })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Similarity failed');
+
+        const sim = data.cosine_similarity;
+        const pct = data.percentage;
+        valEl.innerText = `${sim.toFixed(3)} (${pct.toFixed(1)}%)`;
+        barEl.style.width = `${Math.max(4, pct)}%`;
+        explEl.innerText = data.interpretation;
+      } catch (err) {
+        valEl.innerText = 'Error';
+        explEl.innerText = err.message;
+      }
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      tokenizeAndEmbed();
+      calcSimilarity();
+    });
   </script>
 </body>
 </html>
