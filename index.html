@@ -6,29 +6,29 @@
   <title>Text Preprocessing and 768-D Vector Embeddings</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
   <style>
     :root {
-      --bg-deep: #07080d;
-      --bg: #0b0d14;
-      --card: #11141c;
-      --raised: #1a1e28;
-      --card-border: rgba(238, 240, 245, 0.08);
-      --border-strong: rgba(238, 240, 245, 0.16);
-      --accent: #60a5fa;
+      --bg-deep: #f4f4f5;
+      --bg: #fafafa;
+      --card: #ffffff;
+      --raised: #f4f4f5;
+      --card-border: rgba(23, 23, 23, 0.08);
+      --border-strong: rgba(23, 23, 23, 0.16);
+      --accent: #2563eb;
       --accent-dark: #1d4ed8;
-      --text: #eef0f5;
-      --secondary: #a3a9b8;
-      --muted: #7a8296;
-      --positive: #4cc38a;
-      --warning: #f59e0b;
-      --negative: #f87171;
+      --text: #171717;
+      --secondary: #525252;
+      --muted: #737373;
+      --positive: #16a34a;
+      --warning: #d97706;
+      --negative: #dc2626;
       --radius: 14px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Inter", system-ui, sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "IBM Plex Sans", system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+    .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
 
     header {
       height: 60px;
@@ -40,7 +40,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(7, 8, 13, 0.94);
+      background: #ffffff;
     }
     .brand { font-weight: 500; font-size: 16px; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
     .badge-pill { padding: 4px 10px; border-radius: 6px; background: var(--raised); border: 1px solid var(--card-border); color: var(--secondary); font-size: 12px; font-weight: 500; text-decoration: none; transition: color 150ms var(--ease); }
@@ -134,7 +134,7 @@
     .btn-action:hover { opacity: 0.9; }
     .btn-accent {
       background: var(--accent);
-      color: #07080d;
+      color: #ffffff;
       font-weight: 600;
     }
 
@@ -149,16 +149,16 @@
       border: 1px solid var(--card-border);
       padding: 4px 8px;
       border-radius: 6px;
-      font-family: "JetBrains Mono", monospace;
+      font-family: "IBM Plex Mono", monospace;
       font-size: 12px;
       color: var(--text);
     }
     .token-chip.special {
-      border-color: rgba(96, 165, 250, 0.35);
+      border-color: rgba(37, 99, 235, 0.35);
       color: var(--accent);
     }
     .token-chip.lemma {
-      border-color: rgba(76, 195, 138, 0.3);
+      border-color: rgba(22, 163, 74, 0.3);
       color: var(--positive);
     }
 
@@ -167,7 +167,7 @@
       border: 1px solid var(--card-border);
       border-radius: 8px;
       padding: 12px 14px;
-      font-family: "JetBrains Mono", monospace;
+      font-family: "IBM Plex Mono", monospace;
       font-variant-numeric: tabular-nums;
       font-size: 12px;
       color: var(--secondary);
@@ -191,7 +191,7 @@
       padding: 10px 12px;
     }
     .meta-stat .k { font-size: 11px; color: var(--muted); }
-    .meta-stat .v { font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .meta-stat .v { font-family: "IBM Plex Mono", monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     .sim-bar-bg {
       width: 100%;
@@ -224,7 +224,7 @@
 
   <header>
     <div class="brand">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
       <span>NLP Preprocessing &amp; Embedding Studio</span>
     </div>
     <div style="display:flex; gap:12px; align-items:center;">
