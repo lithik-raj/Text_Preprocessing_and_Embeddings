@@ -6,9 +6,7 @@
       "use": "@vercel/python",
       "config": {
         "includeFiles": [
-          "index.html",
-          "output_cat.png",
-          "output_sunset.png"
+          "index.html"
         ]
       }
     }

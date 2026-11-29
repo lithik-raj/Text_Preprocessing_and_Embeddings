@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Text Tokenization and 768-D Vector Embeddings</title>
+  <title>Text Preprocessing and 768-D Vector Embeddings</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
@@ -21,6 +21,8 @@
       --secondary: #a3a9b8;
       --muted: #7a8296;
       --positive: #4cc38a;
+      --warning: #f59e0b;
+      --negative: #f87171;
       --radius: 14px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -38,48 +40,49 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(7, 8, 13, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(7, 8, 13, 0.94);
     }
     .brand { font-weight: 500; font-size: 16px; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
     .badge-pill { padding: 4px 10px; border-radius: 6px; background: var(--raised); border: 1px solid var(--card-border); color: var(--secondary); font-size: 12px; font-weight: 500; text-decoration: none; transition: color 150ms var(--ease); }
     .badge-pill:hover { color: var(--text); }
 
     .hero {
-      padding: 48px 32px 24px;
+      padding: 40px 32px 20px;
       text-align: left;
       max-width: 1200px;
       margin: 0 auto;
     }
     .hero h1 {
-      font-size: clamp(32px, 3.8vw, 44px);
+      font-size: clamp(28px, 3.6vw, 40px);
       font-weight: 500;
-      line-height: 1.1;
+      line-height: 1.12;
       letter-spacing: -0.02em;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       color: var(--text);
     }
-    .hero p { color: var(--secondary); font-size: 16px; line-height: 1.6; max-width: 44rem; }
+    .hero p { color: var(--secondary); font-size: 15px; line-height: 1.6; max-width: 48rem; }
 
     .grid-container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 16px 32px 48px;
+      padding: 12px 32px 52px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
     }
-    @media (max-width: 900px) { .grid-container { grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; } }
+    @media (max-width: 920px) { .grid-container { grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; } }
 
     .panel {
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
       padding: 24px;
+      display: flex;
+      flex-direction: column;
     }
-    .panel-title { font-size: 16px; font-weight: 500; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+    .panel-title { font-size: 16px; font-weight: 500; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-    label { display: block; font-size: 13px; color: var(--secondary); font-weight: 500; margin-bottom: 6px; }
+    label { display: block; font-size: 12.5px; color: var(--secondary); font-weight: 500; margin-bottom: 6px; }
     textarea, input {
       width: 100%;
       background: var(--raised);
@@ -90,15 +93,30 @@
       font-size: 14px;
       transition: border-color 150ms var(--ease);
     }
-    textarea:focus, input:focus {
-      outline: none;
-      border-color: var(--accent);
+    textarea:focus, input:focus { outline: none; border-color: var(--accent); }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
     }
-    textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+    .preset-btn {
+      background: var(--raised);
+      border: 1px solid var(--card-border);
+      color: var(--secondary);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+    .preset-btn:hover { border-color: var(--border-strong); color: var(--text); }
 
     .btn-action {
       width: 100%;
-      height: 44px;
+      height: 42px;
       border-radius: 8px;
       background: var(--text);
       color: var(--bg-deep);
@@ -110,11 +128,10 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: opacity 150ms var(--ease), transform 120ms var(--ease);
+      transition: opacity 150ms var(--ease);
       margin-top: 14px;
     }
     .btn-action:hover { opacity: 0.9; }
-    .btn-action:active { transform: scale(0.98); }
     .btn-accent {
       background: var(--accent);
       color: #07080d;
@@ -125,7 +142,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .token-chip {
       background: var(--raised);
@@ -140,21 +157,41 @@
       border-color: rgba(96, 165, 250, 0.35);
       color: var(--accent);
     }
+    .token-chip.lemma {
+      border-color: rgba(76, 195, 138, 0.3);
+      color: var(--positive);
+    }
 
     .matrix-box {
       background: var(--bg-deep);
       border: 1px solid var(--card-border);
       border-radius: 8px;
-      padding: 16px;
+      padding: 12px 14px;
       font-family: "JetBrains Mono", monospace;
       font-variant-numeric: tabular-nums;
       font-size: 12px;
       color: var(--secondary);
-      max-height: 180px;
+      max-height: 150px;
       overflow-y: auto;
       line-height: 1.6;
-      margin-top: 10px;
+      margin-top: 8px;
+      word-break: break-word;
     }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .meta-stat {
+      background: var(--bg-deep);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .meta-stat .k { font-size: 11px; color: var(--muted); }
+    .meta-stat .v { font-family: "JetBrains Mono", monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     .sim-bar-bg {
       width: 100%;
@@ -166,32 +203,10 @@
     }
     .sim-bar {
       height: 100%;
-      width: 88%;
+      width: 0%;
       background: var(--accent);
-      transition: width 300ms var(--ease);
+      transition: width 240ms var(--ease), background 240ms var(--ease);
     }
-
-    .gallery-section {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 32px 56px;
-    }
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 20px;
-      margin-top: 16px;
-    }
-    .gallery-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: border-color 150ms var(--ease);
-    }
-    .gallery-card:hover { border-color: var(--border-strong); }
-    .gallery-card img { width: 100%; height: 260px; object-fit: cover; display: block; }
-    .gallery-card-body { padding: 16px; }
 
     footer {
       max-width: 1200px;
@@ -210,199 +225,336 @@
   <header>
     <div class="brand">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
-      <span>NLP Embedding Lab</span>
+      <span>NLP Preprocessing &amp; Embedding Studio</span>
     </div>
     <div style="display:flex; gap:12px; align-items:center;">
-      <span class="badge-pill mono">DistilBERT 768-D</span>
+      <span class="badge-pill mono">WordPiece • 768-D L2</span>
       <a href="https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings" target="_blank" class="badge-pill">GitHub</a>
     </div>
   </header>
 
   <div class="hero">
-    <h1>Text tokenization and 768-D vector embeddings</h1>
-    <p>Encode sentences into WordPiece subword tokens and L2-normalized 768-dimensional vectors for semantic cosine similarity evaluation.</p>
+    <h1>Text preprocessing, tokenization, and 768-D embeddings</h1>
+    <p>Real-time text normalization, stopword removal, lemmatization, WordPiece subword tokenization with BERT vocab IDs &amp; attention masks, and semantic cosine similarity.</p>
   </div>
 
   <div class="grid-container">
-    <!-- Panel 1: Tokenizer & Embedding Generator -->
+    <!-- Panel 1: Preprocessing, WordPiece & Embedding Encoder -->
     <div class="panel">
       <div class="panel-title">
-        <span>WordPiece tokenizer</span>
-        <span class="mono" style="font-size:12px; color:var(--positive);">torch.Size([1, 768])</span>
+        <span>Text preprocessing &amp; WordPiece encoder</span>
+        <span class="mono" id="embedLatency" style="font-size:12px; color:var(--positive);">torch.Size([1, 768])</span>
       </div>
 
-      <label>Input sequence</label>
-      <textarea id="textInput">A cute fluffy white cat sleeping peacefully on green grass under the morning sun</textarea>
+      <label for="textInput">Input text sequence</label>
+      <textarea id="textInput" placeholder="Enter any sentence, technical text, or paragraph...">A cute fluffy white cat sleeping peacefully on green grass under the morning sun</textarea>
 
-      <button class="btn-action" onclick="tokenizeAndEmbed()">
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="applySinglePreset('The doctor treated the patient quickly at the hospital.')">Medical text</button>
+        <button type="button" class="preset-btn" onclick="applySinglePreset('Stock market prices surged 12.5% after strong earnings reports.')">Financial news</button>
+        <button type="button" class="preset-btn" onclick="applySinglePreset('She wasn\'t running late because the train arrived early.')">Contraction &amp; negation</button>
+      </div>
+
+      <button class="btn-action" id="embedBtn" onclick="tokenizeAndEmbed(true)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Tokenize and encode vector</span>
+        <span>Preprocess, tokenize and encode vector</span>
       </button>
 
-      <div style="margin-top:16px;">
-        <label>Subword tokens and attention mask</label>
-        <div class="tokens-container" id="tokenList">
-          <span class="token-chip special">[CLS]</span>
-          <span class="token-chip">a</span>
-          <span class="token-chip">cute</span>
-          <span class="token-chip">fluffy</span>
-          <span class="token-chip">white</span>
-          <span class="token-chip">cat</span>
-          <span class="token-chip">sleep</span>
-          <span class="token-chip">##ing</span>
-          <span class="token-chip">peaceful</span>
-          <span class="token-chip">##ly</span>
-          <span class="token-chip">on</span>
-          <span class="token-chip">green</span>
-          <span class="token-chip">grass</span>
-          <span class="token-chip special">[SEP]</span>
+      <div class="meta-grid">
+        <div class="meta-stat">
+          <div class="k">WordPiece tokens</div>
+          <div class="v" id="statTokCount">--</div>
+        </div>
+        <div class="meta-stat">
+          <div class="k">Content lemmas</div>
+          <div class="v" id="statLemmaCount">--</div>
+        </div>
+        <div class="meta-stat">
+          <div class="k">Compute time</div>
+          <div class="v" id="statEmbedTime">--</div>
         </div>
       </div>
 
       <div style="margin-top:16px;">
-        <label>768-dimensional dense vector</label>
+        <label>Normalized sequence &amp; extracted lemmas</label>
+        <div class="matrix-box" id="prepSummary" style="max-height:110px;">
+          Waiting for input...
+        </div>
+        <div class="tokens-container" id="lemmaList"></div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label>WordPiece subwords (#vocab_id) &amp; attention mask</label>
+        <div class="tokens-container" id="tokenList"></div>
+        <div class="matrix-box" id="idsMaskBox" style="max-height:92px;">
+          input_ids &amp; attention_mask will appear here...
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label>768-dimensional L2-normalized dense vector</label>
         <div class="matrix-box" id="matrixBox">
-          dim=768 | Loading deterministic projection...
+          Waiting for computation...
         </div>
       </div>
     </div>
 
-    <!-- Panel 2: Semantic Cosine Similarity -->
+    <!-- Panel 2: Semantic Cosine Similarity Engine -->
     <div class="panel">
       <div class="panel-title">
         <span>Semantic similarity engine</span>
-        <span class="mono" style="font-size:12px; color:var(--accent);">Cosine distance</span>
+        <span class="mono" id="simLatency" style="font-size:12px; color:var(--accent);">Cosine similarity</span>
       </div>
 
-      <label>Sentence A</label>
-      <input type="text" id="sentA" value="A fluffy white cat napping in the backyard" style="margin-bottom:12px;"/>
+      <label for="sentA">Sentence A</label>
+      <input type="text" id="sentA" value="A fluffy white cat napping in the backyard" placeholder="Enter first sentence..." style="margin-bottom:12px;"/>
 
-      <label>Sentence B</label>
-      <input type="text" id="sentB" value="A small kitten sleeping on the garden lawn"/>
+      <label for="sentB">Sentence B</label>
+      <input type="text" id="sentB" value="A small kitten sleeping on the garden lawn" placeholder="Enter second sentence..."/>
 
-      <button class="btn-action btn-accent" onclick="calcSimilarity()">
+      <div class="preset-row">
+        <button type="button" class="preset-btn" onclick="applySimPreset('A doctor treated the sick patient at the hospital', 'A physician provided medical care inside the clinic')">Synonym match</button>
+        <button type="button" class="preset-btn" onclick="applySimPreset('Stock market prices rose sharply today', 'Equity market values increased quickly')">Finance paraphrase</button>
+        <button type="button" class="preset-btn" onclick="applySimPreset('The service works very well and reliably', 'The service does not work well at all')">Negation contrast</button>
+        <button type="button" class="preset-btn" onclick="applySimPreset('Python is a popular programming language', 'Orange sunsets reflect across the calm ocean')">Unrelated pair</button>
+      </div>
+
+      <button class="btn-action btn-accent" id="simBtn" onclick="calcSimilarity(true)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-        <span>Compute cosine similarity</span>
+        <span>Compute semantic cosine similarity</span>
       </button>
 
-      <div style="margin-top: 24px;">
+      <div style="margin-top: 22px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label style="margin:0;">Semantic alignment</label>
-          <span id="simVal" class="mono" style="font-size:18px; font-weight:500; color:var(--accent);">0.739 (73.9%)</span>
+          <label style="margin:0;">Semantic alignment score</label>
+          <span id="simVal" class="mono" style="font-size:18px; font-weight:500; color:var(--accent);">--</span>
         </div>
         <div class="sim-bar-bg">
-          <div class="sim-bar" id="simBar" style="width: 73.9%;"></div>
+          <div class="sim-bar" id="simBar"></div>
         </div>
-        <p id="simExpl" style="margin-top:10px; font-size:13px; color:var(--secondary);">
-          High semantic proximity: Vectors align along shared conceptual and morphological dimensions.
+        <p id="simExpl" style="margin-top:10px; font-size:13.5px; color:var(--secondary); line-height:1.55;">
+          Enter any two sentences above to evaluate semantic alignment.
         </p>
       </div>
 
-      <div style="margin-top: 20px; padding:16px; background:var(--bg-deep); border-radius:8px; border:1px solid var(--card-border);">
-        <label>Encoder specification</label>
+      <div style="margin-top:16px;">
+        <label>Shared normalized lemmas &amp; semantic concepts</label>
+        <div class="matrix-box" id="sharedBox" style="max-height:110px;">
+          Shared vocabulary and concepts will appear here...
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; padding:16px; background:var(--bg-deep); border-radius:8px; border:1px solid var(--card-border);">
+        <label>Pipeline specification</label>
         <p style="font-size:13px; color:var(--secondary); line-height:1.6;">
-          Architecture: DistilBERT (6 layers, 768 hidden, 12 heads)<br/>
-          Parameters: 66M parameters<br/>
-          Pooling strategy: Mean pooling over non-padded tokens<br/>
-          Output dimension: <code class="mono">torch.Size([1, 768])</code>
+          1. Unicode NFKC normalization, contraction expansion, stopword removal<br/>
+          2. Morphological lemmatization and BERT WordPiece subword splitting<br/>
+          3. Negation-aware 768-D synset + n-gram vectorization (<code class="mono">||v||2 = 1.0</code>)<br/>
+          4. Exact cosine dot-product similarity engine (<code class="mono">[-1.0, 1.0]</code>)
         </p>
       </div>
     </div>
   </div>
-
-  <!-- Real Output Gallery -->
-  <section class="gallery-section">
-    <div class="panel-title" style="margin-bottom: 12px;">
-      <span>Dataset visualization specimens</span>
-    </div>
-    <div class="gallery-grid">
-      <div class="gallery-card">
-        <img src="output_cat.png" alt="Cat Embedding Image Output"/>
-        <div class="gallery-card-body">
-          <div style="font-weight:500; margin-bottom:4px;">Feline latent specimen</div>
-          <div style="font-size:13px; color:var(--secondary);">"a cute white cat on green grass" • 768-D vector matched for synthesis</div>
-        </div>
-      </div>
-
-      <div class="gallery-card">
-        <img src="output_sunset.png" alt="Sunset Embedding Image Output"/>
-        <div class="gallery-card-body">
-          <div style="font-weight:500; margin-bottom:4px;">Coastal sunset specimen</div>
-          <div style="font-size:13px; color:var(--secondary);">"sunset over ocean with orange reflections" • 768-D atmospheric anchor</div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <footer>
     <p>Engineered by <a href="https://github.com/lithik-raj" target="_blank">Lithik Raj</a> • WordPiece Tokenization and 768-D L2 Vector Geometry</p>
   </footer>
 
   <script>
-    async function tokenizeAndEmbed() {
+    let embedController = null;
+    let simController = null;
+    let embedTimer = null;
+    let simTimer = null;
+
+    function createChip(text, subText, cls) {
+      const span = document.createElement('span');
+      span.className = cls;
+      span.textContent = text;
+      if (subText) {
+        const sm = document.createElement('small');
+        sm.style.opacity = '0.65';
+        sm.style.marginLeft = '4px';
+        sm.textContent = subText;
+        span.appendChild(sm);
+      }
+      return span;
+    }
+
+    function applySinglePreset(txt) {
+      document.getElementById('textInput').value = txt;
+      tokenizeAndEmbed(true);
+    }
+
+    function applySimPreset(a, b) {
+      document.getElementById('sentA').value = a;
+      document.getElementById('sentB').value = b;
+      calcSimilarity(true);
+    }
+
+    async function tokenizeAndEmbed(immediate = false) {
       const text = document.getElementById('textInput').value.trim();
-      if (!text) return;
-
-      const list = document.getElementById('tokenList');
+      const tokenList = document.getElementById('tokenList');
+      const lemmaList = document.getElementById('lemmaList');
+      const prepBox = document.getElementById('prepSummary');
+      const idsMaskBox = document.getElementById('idsMaskBox');
       const box = document.getElementById('matrixBox');
-      box.innerText = 'Encoding WordPiece tokens into 768-D L2-unit vector...';
 
+      if (!text) {
+        tokenList.textContent = '';
+        lemmaList.textContent = '';
+        document.getElementById('statTokCount').innerText = '0';
+        document.getElementById('statLemmaCount').innerText = '0';
+        document.getElementById('statEmbedTime').innerText = '--';
+        prepBox.innerText = 'Please enter text above to preprocess and encode.';
+        idsMaskBox.innerText = 'Waiting for valid input...';
+        box.innerText = 'Waiting for valid input...';
+        return;
+      }
+
+      if (embedController) embedController.abort();
+      embedController = new AbortController();
+      if (immediate) box.innerText = 'Encoding WordPiece tokens and 768-D unit vector...';
+
+      const tClient = performance.now();
       try {
         const resp = await fetch('/api/embed', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text })
+          body: JSON.stringify({ text }),
+          signal: embedController.signal,
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || 'Encoding failed');
 
-        list.innerHTML = '';
-        data.tokens.forEach(tok => {
-          const cls = tok.is_special ? 'token-chip special' : 'token-chip';
-          list.innerHTML += `<span class="${cls}" title="Vocab ID: ${tok.id}">${tok.token} <small style="opacity:0.65;">#${tok.id}</small></span>`;
+        const roundTripMs = (performance.now() - tClient).toFixed(1);
+        const prep = data.preprocessing || {};
+
+        document.getElementById('statTokCount').innerText = prep.token_count ?? data.tokens.length;
+        document.getElementById('statLemmaCount').innerText = prep.content_token_count ?? (prep.lemmas ? prep.lemmas.length : 0);
+        document.getElementById('statEmbedTime').innerText = `${data.latency_ms}ms (${roundTripMs}ms RT)`;
+
+        const concepts = (prep.detected_concepts && prep.detected_concepts.length)
+          ? prep.detected_concepts.join(', ')
+          : 'general lexical features';
+        prepBox.innerText =
+          `normalized: "${prep.normalized_text || ''}"\n` +
+          `negation_active: ${prep.has_negation} | semantic_axes: ${concepts}`;
+
+        lemmaList.textContent = '';
+        (prep.lemmas || []).forEach(lm => {
+          lemmaList.appendChild(createChip(lm, '', 'token-chip lemma'));
         });
 
+        tokenList.textContent = '';
+        data.tokens.forEach(tok => {
+          const cls = tok.is_special ? 'token-chip special' : 'token-chip';
+          const chip = createChip(tok.token, `#${tok.id}`, cls);
+          chip.title = `Vocab ID: ${tok.id}`;
+          tokenList.appendChild(chip);
+        });
+
+        idsMaskBox.innerText =
+          `input_ids:      [${(data.input_ids || []).join(', ')}]\n` +
+          `attention_mask: [${(data.attention_mask || []).join(', ')}]`;
+
         box.innerText =
-          `dim=${data.dim} | ||v||₂=${data.l2_norm} | mean=${data.stats.mean} | std=${data.stats.std}\n` +
+          `shape=[1, ${data.dim}] | ||v||2=${data.l2_norm} | mean=${data.stats.mean} | std=${data.stats.std} | min=${data.stats.min} | max=${data.stats.max}\n` +
           `[${data.vector_preview.join(', ')}, ... +${data.dim - data.vector_preview.length} dimensions]`;
       } catch (err) {
+        if (err.name === 'AbortError') return;
         box.innerText = `Error: ${err.message}`;
       }
     }
 
-    async function calcSimilarity() {
+    async function calcSimilarity(immediate = false) {
       const textA = document.getElementById('sentA').value.trim();
       const textB = document.getElementById('sentB').value.trim();
-      if (!textA || !textB) return;
-
       const valEl = document.getElementById('simVal');
       const barEl = document.getElementById('simBar');
       const explEl = document.getElementById('simExpl');
-      valEl.innerText = 'Computing...';
+      const sharedBox = document.getElementById('sharedBox');
+      const latEl = document.getElementById('simLatency');
 
+      if (!textA || !textB) {
+        valEl.innerText = '--';
+        barEl.style.width = '0%';
+        explEl.innerText = 'Both Sentence A and Sentence B are required.';
+        sharedBox.innerText = 'Waiting for both inputs...';
+        return;
+      }
+
+      if (simController) simController.abort();
+      simController = new AbortController();
+      if (immediate) valEl.innerText = 'Computing...';
+
+      const tClient = performance.now();
       try {
         const resp = await fetch('/api/similarity', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text_a: textA, text_b: textB })
+          body: JSON.stringify({ text_a: textA, text_b: textB }),
+          signal: simController.signal,
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || 'Similarity failed');
 
+        const roundTripMs = (performance.now() - tClient).toFixed(1);
         const sim = data.cosine_similarity;
         const pct = data.percentage;
-        valEl.innerText = `${sim.toFixed(3)} (${pct.toFixed(1)}%)`;
-        barEl.style.width = `${Math.max(4, pct)}%`;
+
+        valEl.innerText = `${sim.toFixed(4)} (${pct.toFixed(1)}%)`;
+        latEl.innerText = `${data.latency_ms}ms (${roundTripMs}ms RT)`;
+        barEl.style.width = `${Math.max(2, pct)}%`;
+        barEl.style.background = data.polarity_mismatch
+          ? 'var(--negative)'
+          : sim >= 0.65
+            ? 'var(--positive)'
+            : sim >= 0.35
+              ? 'var(--accent)'
+              : 'var(--warning)';
+
         explEl.innerText = data.interpretation;
+        const tokText = (data.shared_tokens && data.shared_tokens.length) ? data.shared_tokens.join(', ') : 'none';
+        const conText = (data.shared_concepts && data.shared_concepts.length) ? data.shared_concepts.join(', ') : 'none';
+        sharedBox.innerText =
+          `shared_lemmas:   [${tokText}]\n` +
+          `shared_concepts: [${conText}]\n` +
+          `polarity_match:  ${data.polarity_mismatch ? 'OPPOSITE (negation contrast)' : 'ALIGNED'}`;
       } catch (err) {
+        if (err.name === 'AbortError') return;
         valEl.innerText = 'Error';
         explEl.innerText = err.message;
       }
     }
 
+    document.getElementById('textInput').addEventListener('input', () => {
+      clearTimeout(embedTimer);
+      embedTimer = setTimeout(() => tokenizeAndEmbed(false), 260);
+    });
+    document.getElementById('textInput').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        clearTimeout(embedTimer);
+        tokenizeAndEmbed(true);
+      }
+    });
+
+    ['sentA', 'sentB'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        clearTimeout(simTimer);
+        simTimer = setTimeout(() => calcSimilarity(false), 260);
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          clearTimeout(simTimer);
+          calcSimilarity(true);
+        }
+      });
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
-      tokenizeAndEmbed();
-      calcSimilarity();
+      tokenizeAndEmbed(true);
+      calcSimilarity(true);
     });
   </script>
 </body>
