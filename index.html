@@ -3,31 +3,42 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Text Preprocessing and 768-D Vector Embeddings</title>
+  <title>Semantic Search, Similarity Matrix &amp; 768-D Embeddings Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
   <style>
     :root {
-      --bg-deep: #f4f4f5;
-      --bg: #fafafa;
-      --card: #ffffff;
-      --raised: #f4f4f5;
-      --card-border: rgba(23, 23, 23, 0.08);
-      --border-strong: rgba(23, 23, 23, 0.16);
-      --accent: #2563eb;
-      --accent-dark: #1d4ed8;
-      --text: #171717;
-      --secondary: #525252;
-      --muted: #737373;
-      --positive: #16a34a;
-      --warning: #d97706;
-      --negative: #dc2626;
-      --radius: 14px;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --err-border: #fecaca;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: "IBM Plex Sans", system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
     .mono { font-family: "IBM Plex Mono", monospace; font-variant-numeric: tabular-nums; }
 
     header {
@@ -36,348 +47,1045 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 40;
       background: #ffffff;
     }
-    .brand { font-weight: 500; font-size: 16px; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
-    .badge-pill { padding: 4px 10px; border-radius: 6px; background: var(--raised); border: 1px solid var(--card-border); color: var(--secondary); font-size: 12px; font-weight: 500; text-decoration: none; transition: color 150ms var(--ease); }
-    .badge-pill:hover { color: var(--text); }
 
-    .hero {
-      padding: 40px 32px 20px;
-      text-align: left;
-      max-width: 1200px;
-      margin: 0 auto;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
     }
-    .hero h1 {
-      font-size: clamp(28px, 3.6vw, 40px);
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 12px;
       font-weight: 500;
-      line-height: 1.12;
-      letter-spacing: -0.02em;
-      margin-bottom: 10px;
-      color: var(--text);
+      text-decoration: none;
     }
-    .hero p { color: var(--secondary); font-size: 15px; line-height: 1.6; max-width: 48rem; }
 
-    .grid-container {
-      max-width: 1200px;
+    a.pill:hover { border-color: var(--border-strong); color: var(--accent); }
+
+    .container {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 12px 32px 52px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      padding: 28px 32px 56px;
     }
-    @media (max-width: 920px) { .grid-container { grid-template-columns: 1fr; padding-left: 20px; padding-right: 20px; } }
+
+    @media (max-width: 768px) {
+      header { padding: 0 18px; }
+      .container { padding: 20px 18px 44px; }
+    }
+
+    .hero { margin-bottom: 22px; }
+    .hero h1 {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .hero p {
+      color: var(--ink-secondary);
+      font-size: 15px;
+      max-width: 54rem;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms var(--ease);
+    }
+
+    .tab-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
 
     .panel {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
-    .panel-title { font-size: 16px; font-weight: 500; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-    label { display: block; font-size: 12.5px; color: var(--secondary); font-weight: 500; margin-bottom: 6px; }
-    textarea, input {
-      width: 100%;
-      background: var(--raised);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-size: 14px;
-      transition: border-color 150ms var(--ease);
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    textarea:focus, input:focus { outline: none; border-color: var(--accent); }
-    textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+
+    .panel-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      color: var(--ink);
+      font-size: 13.5px;
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; line-height: 1.5; }
 
     .preset-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 7px;
+      margin: 10px 0 14px;
     }
+
     .preset-btn {
-      background: var(--raised);
-      border: 1px solid var(--card-border);
-      color: var(--secondary);
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border-radius: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
       transition: border-color 140ms var(--ease), color 140ms var(--ease);
     }
-    .preset-btn:hover { border-color: var(--border-strong); color: var(--text); }
 
-    .btn-action {
-      width: 100%;
-      height: 42px;
-      border-radius: 8px;
-      background: var(--text);
-      color: var(--bg-deep);
-      border: none;
-      font-weight: 500;
-      font-size: 14px;
-      cursor: pointer;
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-row {
       display: flex;
+      gap: 10px;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 150ms var(--ease);
-      margin-top: 14px;
+      margin-top: 12px;
+      flex-wrap: wrap;
     }
-    .btn-action:hover { opacity: 0.9; }
-    .btn-accent {
+
+    .btn-primary {
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent);
       background: var(--accent);
       color: #ffffff;
-      font-weight: 600;
-    }
-
-    .tokens-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .token-chip {
-      background: var(--raised);
-      border: 1px solid var(--card-border);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 12px;
-      color: var(--text);
-    }
-    .token-chip.special {
-      border-color: rgba(37, 99, 235, 0.35);
-      color: var(--accent);
-    }
-    .token-chip.lemma {
-      border-color: rgba(22, 163, 74, 0.3);
-      color: var(--positive);
-    }
-
-    .matrix-box {
-      background: var(--bg-deep);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-family: "IBM Plex Mono", monospace;
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      color: var(--secondary);
-      max-height: 150px;
-      overflow-y: auto;
-      line-height: 1.6;
-      margin-top: 8px;
-      word-break: break-word;
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      margin-top: 14px;
+      transition: background 150ms var(--ease);
     }
-    .meta-stat {
-      background: var(--bg-deep);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) { .stat-strip { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
       padding: 10px 12px;
     }
-    .meta-stat .k { font-size: 11px; color: var(--muted); }
-    .meta-stat .v { font-family: "IBM Plex Mono", monospace; font-size: 14px; font-weight: 500; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    .sim-bar-bg {
+    .stat-card .k { font-size: 11.5px; color: var(--ink-muted); }
+    .stat-card .v {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .result-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .result-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .result-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rank-tag {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .score-line {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    mark.hl {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .chip {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .chip.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .chip.warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+    .chip.err { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+    .chip.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    .code-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .bar-bg {
       width: 100%;
       height: 8px;
-      background: var(--raised);
-      border-radius: 4px;
+      background: var(--surface-subtle);
+      border-radius: 99px;
       overflow: hidden;
-      margin-top: 10px;
+      margin-top: 8px;
     }
-    .sim-bar {
+
+    .bar-fill {
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 240ms var(--ease), background 240ms var(--ease);
+      transition: width 320ms var(--ease);
+    }
+
+    .matrix-scroll { overflow-x: auto; margin-top: 10px; }
+    table.sim-matrix { border-collapse: collapse; width: 100%; font-size: 12px; }
+    table.sim-matrix th, table.sim-matrix td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: center;
+      font-family: "IBM Plex Mono", monospace;
+    }
+    table.sim-matrix th {
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
     }
 
     footer {
-      max-width: 1200px;
-      margin: 0 auto;
-      border-top: 1px solid var(--card-border);
-      padding: 24px 32px 40px;
-      text-align: left;
-      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding: 20px 32px;
+      text-align: center;
+      color: var(--ink-muted);
       font-size: 13px;
+      background: #ffffff;
     }
-    footer a { color: var(--text); text-decoration: none; }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="brand">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
-      <span>NLP Preprocessing &amp; Embedding Studio</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <path d="M8 9h8"/>
+        <path d="M8 13h5"/>
+        <path d="M8 17h3"/>
+      </svg>
+      <span>NLP Preprocessing, Semantic RAG &amp; 768-D Embedding Studio</span>
     </div>
-    <div style="display:flex; gap:12px; align-items:center;">
-      <span class="badge-pill mono">WordPiece • 768-D L2</span>
-      <a href="https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings" target="_blank" class="badge-pill">GitHub</a>
+    <div class="header-meta">
+      <span class="pill mono">DistilBERT WordPiece</span>
+      <span class="pill mono">768-D L2 Space</span>
+      <a class="pill" href="https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings" target="_blank" rel="noopener">GitHub Repo</a>
     </div>
   </header>
 
-  <div class="hero">
-    <h1>Text preprocessing, tokenization, and 768-D embeddings</h1>
-    <p>Real-time text normalization, stopword removal, lemmatization, WordPiece subword tokenization with BERT vocab IDs &amp; attention masks, and semantic cosine similarity.</p>
-  </div>
+  <main class="container">
+    <section class="hero">
+      <h1>Applied Semantic Retrieval &amp; Dense Embedding Workbench</h1>
+      <p>Fast, deterministic NLP pipeline powering hybrid BM25 + TF-IDF + 768-D passage search, corpus deduplication matrix heatmaps, resume-to-job alignment scoring, and live WordPiece tokenization.</p>
+    </section>
 
-  <div class="grid-container">
-    <!-- Panel 1: Preprocessing, WordPiece & Embedding Encoder -->
-    <div class="panel">
-      <div class="panel-title">
-        <span>Text preprocessing &amp; WordPiece encoder</span>
-        <span class="mono" id="embedLatency" style="font-size:12px; color:var(--positive);">torch.Size([1, 768])</span>
-      </div>
-
-      <label for="textInput">Input text sequence</label>
-      <textarea id="textInput" placeholder="Enter any sentence, technical text, or paragraph...">A cute fluffy white cat sleeping peacefully on green grass under the morning sun</textarea>
-
-      <div class="preset-row">
-        <button type="button" class="preset-btn" onclick="applySinglePreset('The doctor treated the patient quickly at the hospital.')">Medical text</button>
-        <button type="button" class="preset-btn" onclick="applySinglePreset('Stock market prices surged 12.5% after strong earnings reports.')">Financial news</button>
-        <button type="button" class="preset-btn" onclick="applySinglePreset('She wasn\'t running late because the train arrived early.')">Contraction &amp; negation</button>
-      </div>
-
-      <button class="btn-action" id="embedBtn" onclick="tokenizeAndEmbed(true)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Preprocess, tokenize and encode vector</span>
-      </button>
-
-      <div class="meta-grid">
-        <div class="meta-stat">
-          <div class="k">WordPiece tokens</div>
-          <div class="v" id="statTokCount">--</div>
-        </div>
-        <div class="meta-stat">
-          <div class="k">Content lemmas</div>
-          <div class="v" id="statLemmaCount">--</div>
-        </div>
-        <div class="meta-stat">
-          <div class="k">Compute time</div>
-          <div class="v" id="statEmbedTime">--</div>
-        </div>
-      </div>
-
-      <div style="margin-top:16px;">
-        <label>Normalized sequence &amp; extracted lemmas</label>
-        <div class="matrix-box" id="prepSummary" style="max-height:110px;">
-          Waiting for input...
-        </div>
-        <div class="tokens-container" id="lemmaList"></div>
-      </div>
-
-      <div style="margin-top:16px;">
-        <label>WordPiece subwords (#vocab_id) &amp; attention mask</label>
-        <div class="tokens-container" id="tokenList"></div>
-        <div class="matrix-box" id="idsMaskBox" style="max-height:92px;">
-          input_ids &amp; attention_mask will appear here...
-        </div>
-      </div>
-
-      <div style="margin-top:16px;">
-        <label>768-dimensional L2-normalized dense vector</label>
-        <div class="matrix-box" id="matrixBox">
-          Waiting for computation...
-        </div>
-      </div>
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="searchTab" role="tab" aria-selected="true">Semantic RAG Search</button>
+      <button type="button" class="tab-btn" data-tab="matrixTab" role="tab" aria-selected="false">Similarity &amp; Duplicate Matrix</button>
+      <button type="button" class="tab-btn" data-tab="resumeTab" role="tab" aria-selected="false">Resume vs JD Alignment</button>
+      <button type="button" class="tab-btn" data-tab="labTab" role="tab" aria-selected="false">WordPiece &amp; Vector Lab</button>
     </div>
 
-    <!-- Panel 2: Semantic Cosine Similarity Engine -->
-    <div class="panel">
-      <div class="panel-title">
-        <span>Semantic similarity engine</span>
-        <span class="mono" id="simLatency" style="font-size:12px; color:var(--accent);">Cosine similarity</span>
-      </div>
+    <!-- TAB 1: SEMANTIC RAG SEARCH -->
+    <section id="searchTab" class="tab-view active">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Corpus &amp; Retrieval Query</span>
+            <span class="pill mono">Hybrid BM25 + TF-IDF + Dense</span>
+          </div>
 
-      <label for="sentA">Sentence A</label>
-      <input type="text" id="sentA" value="A fluffy white cat napping in the backyard" placeholder="Enter first sentence..." style="margin-bottom:12px;"/>
+          <label for="ragQuery">Search Query</label>
+          <input type="text" id="ragQuery" value="How can we speed up resume parsing latency on serverless deployments?"/>
 
-      <label for="sentB">Sentence B</label>
-      <input type="text" id="sentB" value="A small kitten sleeping on the garden lawn" placeholder="Enter second sentence..."/>
+          <div class="preset-row">
+            <button type="button" class="preset-btn" onclick="applyRagPreset('engineering')">Engineering Docs</button>
+            <button type="button" class="preset-btn" onclick="applyRagPreset('support')">HR &amp; IT Knowledge Base</button>
+            <button type="button" class="preset-btn" onclick="applyRagPreset('research')">ML Research Passages</button>
+          </div>
 
-      <div class="preset-row">
-        <button type="button" class="preset-btn" onclick="applySimPreset('A doctor treated the sick patient at the hospital', 'A physician provided medical care inside the clinic')">Synonym match</button>
-        <button type="button" class="preset-btn" onclick="applySimPreset('Stock market prices rose sharply today', 'Equity market values increased quickly')">Finance paraphrase</button>
-        <button type="button" class="preset-btn" onclick="applySimPreset('The service works very well and reliably', 'The service does not work well at all')">Negation contrast</button>
-        <button type="button" class="preset-btn" onclick="applySimPreset('Python is a popular programming language', 'Orange sunsets reflect across the calm ocean')">Unrelated pair</button>
-      </div>
+          <label for="ragCorpus">Corpus Passages (separate chunks with a blank line or ---)</label>
+          <textarea id="ragCorpus" rows="10">Stream extraction with pypdfium2 avoids exhaustive glyph bounding-box layout trees and cuts serverless PDF resume parsing latency below 50ms.
 
-      <button class="btn-action btn-accent" id="simBtn" onclick="calcSimilarity(true)">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-        <span>Compute semantic cosine similarity</span>
-      </button>
+Precomputing normalized WordPiece vocab IDs and precompiled skill regex patterns reduces tokenization CPU overhead during concurrent web requests.
 
-      <div style="margin-top: 22px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <label style="margin:0;">Semantic alignment score</label>
-          <span id="simVal" class="mono" style="font-size:18px; font-weight:500; color:var(--accent);">--</span>
+Vector databases combine approximate nearest neighbor HNSW indexes with scalar BM25 lexical filters for grounded Retrieval-Augmented Generation.
+
+SQL connection pooling and batched read queries improve throughput for PostgreSQL analytics dashboards during placement drives.
+
+LoRA adapters freeze base diffusion UNet attention weights and fine-tune low-rank projection matrices to reduce VRAM consumption.</textarea>
+
+          <div class="weight-grid">
+            <div>
+              <label for="wBm25">BM25 Weight</label>
+              <input type="number" id="wBm25" value="0.35" min="0" max="1" step="0.05"/>
+            </div>
+            <div>
+              <label for="wTfidf">TF-IDF Weight</label>
+              <input type="number" id="wTfidf" value="0.25" min="0" max="1" step="0.05"/>
+            </div>
+            <div>
+              <label for="wDense">768-D Dense Weight</label>
+              <input type="number" id="wDense" value="0.40" min="0" max="1" step="0.05"/>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="runSemanticSearch()">Rank Passages</button>
+            <button type="button" class="btn-secondary" onclick="exportJsonResult('rag')">Export JSON</button>
+          </div>
         </div>
-        <div class="sim-bar-bg">
-          <div class="sim-bar" id="simBar"></div>
-        </div>
-        <p id="simExpl" style="margin-top:10px; font-size:13.5px; color:var(--secondary); line-height:1.55;">
-          Enter any two sentences above to evaluate semantic alignment.
-        </p>
-      </div>
 
-      <div style="margin-top:16px;">
-        <label>Shared normalized lemmas &amp; semantic concepts</label>
-        <div class="matrix-box" id="sharedBox" style="max-height:110px;">
-          Shared vocabulary and concepts will appear here...
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Ranked Passage Retrieval Results</span>
+            <span class="mono" id="ragLatency" style="font-size:12px; color:var(--ok);">Ready</span>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <div class="k">Passages Indexed</div>
+              <div class="v" id="ragDocCount">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Vocabulary Size</div>
+              <div class="v" id="ragVocab">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Query Concepts</div>
+              <div class="v" id="ragConceptsCount">--</div>
+            </div>
+          </div>
+
+          <div id="ragResults" class="result-list"></div>
         </div>
       </div>
+    </section>
 
-      <div style="margin-top: 18px; padding:16px; background:var(--bg-deep); border-radius:8px; border:1px solid var(--card-border);">
-        <label>Pipeline specification</label>
-        <p style="font-size:13px; color:var(--secondary); line-height:1.6;">
-          1. Unicode NFKC normalization, contraction expansion, stopword removal<br/>
-          2. Morphological lemmatization and BERT WordPiece subword splitting<br/>
-          3. Negation-aware 768-D synset + n-gram vectorization (<code class="mono">||v||2 = 1.0</code>)<br/>
-          4. Exact cosine dot-product similarity engine (<code class="mono">[-1.0, 1.0]</code>)
-        </p>
+    <!-- TAB 2: PAIRWISE MATRIX & DUPLICATE DETECTOR -->
+    <section id="matrixTab" class="tab-view">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Corpus Passages for Pairwise Clustering</span>
+            <span class="pill mono">N x N Cosine Similarity</span>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" onclick="applyMatrixPreset('faq')">FAQ Duplicate Audit</button>
+            <button type="button" class="preset-btn" onclick="applyMatrixPreset('topics')">Mixed Domain Sentences</button>
+          </div>
+
+          <label for="matrixCorpus">Sentences / Clauses (separate items by blank line or line)</label>
+          <textarea id="matrixCorpus" rows="9">How do I reset my corporate SSO password if my MFA device is lost?
+
+My authenticator token is locked out; how can I regain SSO access?
+
+A fluffy white kitten was resting peacefully on green backyard grass.
+
+Vector search retrieves semantically aligned passages using dense embeddings.
+
+What is the deadline for submitting quarterly reimbursement claims in finance?</textarea>
+
+          <div style="margin-top:12px;">
+            <label for="dupThreshold">Near-Duplicate Threshold (<span id="dupThreshVal" class="mono">0.65</span>)</label>
+            <input type="range" id="dupThreshold" min="0.40" max="0.95" step="0.01" value="0.65" oninput="document.getElementById('dupThreshVal').innerText=this.value"/>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="runMatrixAnalysis()">Compute N x N Matrix</button>
+            <button type="button" class="btn-secondary" onclick="exportJsonResult('matrix')">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Similarity Matrix &amp; Detected Clusters</span>
+            <span class="mono" id="matrixLatency" style="font-size:12px; color:var(--accent);">Ready</span>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <div class="k">Mean Similarity</div>
+              <div class="v" id="matMean">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Max Pair Cosine</div>
+              <div class="v" id="matMax">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Duplicate Clusters</div>
+              <div class="v" id="matClusters">--</div>
+            </div>
+          </div>
+
+          <div class="matrix-scroll" id="matrixTableWrap"></div>
+          <div style="margin-top:14px;">
+            <label>Duplicate &amp; Paraphrase Clusters</label>
+            <div id="clusterWrap" class="result-list"></div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- TAB 3: RESUME VS JOB DESCRIPTION ALIGNMENT -->
+    <section id="resumeTab" class="tab-view">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Resume &amp; Target Job Description</span>
+            <span class="pill mono">Semantic + Skill Gap Profiler</span>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" onclick="applyResumePreset('ml')">AI / ML Engineer</button>
+            <button type="button" class="preset-btn" onclick="applyResumePreset('backend')">Python Backend Engineer</button>
+          </div>
+
+          <label for="resumeText">Candidate Resume Content</label>
+          <textarea id="resumeText" rows="6">Python Developer and AI Engineer experienced in FastAPI, Flask, scikit-learn, PyTorch, Hugging Face Transformers, RAG with FAISS, MySQL relational databases, Docker, GitHub Actions CI/CD, and serverless cloud deployment on Vercel.</textarea>
+
+          <label for="jdText" style="margin-top:12px;">Target Job Description</label>
+          <textarea id="jdText" rows="6">Hiring an AI/ML Software Engineer skilled in Python, Flask or FastAPI REST APIs, scikit-learn, NLP transformers, FAISS retrieval-augmented generation, MySQL, Kubernetes orchestration, and automated CI/CD testing.</textarea>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="runResumeMatch()">Evaluate Alignment</button>
+            <button type="button" class="btn-secondary" onclick="exportJsonResult('resume')">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Alignment Score &amp; Skill Gap Diagnostic</span>
+            <span class="mono" id="resumeLatency" style="font-size:12px; color:var(--ok);">Ready</span>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <div class="k">Overall Alignment</div>
+              <div class="v" id="resOverall">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Dense Semantic Sim</div>
+              <div class="v" id="resSem">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Keyword Coverage</div>
+              <div class="v" id="resKey">--</div>
+            </div>
+          </div>
+
+          <div class="bar-bg" style="margin-bottom:14px;">
+            <div class="bar-fill" id="resBar"></div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label>Matched Skills &amp; Concepts</label>
+            <div id="resMatched" class="chips"></div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label>Missing JD Terms</label>
+            <div id="resMissing" class="chips"></div>
+          </div>
+          <div>
+            <label>Conceptually Related / Adjacent Terms</label>
+            <div id="resPartial" class="chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WORDPIECE & PAIRWISE VECTOR LAB -->
+    <section id="labTab" class="tab-view">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">WordPiece Tokenizer &amp; 768-D Encoder</span>
+            <span class="mono" id="embedLatency" style="font-size:12px; color:var(--ok);">torch.Size([1, 768])</span>
+          </div>
+
+          <label for="textInput">Input Text Sequence</label>
+          <textarea id="textInput" rows="3">A cute fluffy white cat sleeping peacefully on green grass under the morning sun</textarea>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" onclick="applySinglePreset('The doctor treated the patient quickly at the hospital.')">Medical text</button>
+            <button type="button" class="preset-btn" onclick="applySinglePreset('Stock market prices surged 12.5% after strong earnings reports.')">Financial news</button>
+            <button type="button" class="preset-btn" onclick="applySinglePreset('She wasn\'t running late because the train arrived early.')">Negation handling</button>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button type="button" class="btn-primary" onclick="tokenizeAndEmbed(true)">Encode 768-D Vector</button>
+          </div>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <div class="k">WordPiece Tokens</div>
+              <div class="v" id="statTokCount">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Content Lemmas</div>
+              <div class="v" id="statLemmaCount">--</div>
+            </div>
+            <div class="stat-card">
+              <div class="k">Compute Time</div>
+              <div class="v" id="statEmbedTime">--</div>
+            </div>
+          </div>
+
+          <label>Normalized Sequence &amp; Lemmas</label>
+          <div class="code-box" id="prepSummary" style="margin-bottom:10px;">Waiting for input...</div>
+          <div class="chips" id="lemmaList" style="margin-bottom:12px;"></div>
+
+          <label>WordPiece Tokens (#vocab_id)</label>
+          <div class="chips" id="tokenList" style="margin-bottom:10px;"></div>
+          <div class="code-box" id="idsMaskBox" style="margin-bottom:12px;">input_ids &amp; attention_mask</div>
+
+          <label>768-D Unit Vector Preview</label>
+          <div class="code-box" id="matrixBox">Waiting for vector...</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Pairwise Cosine Similarity Comparator</span>
+            <span class="mono" id="simLatency" style="font-size:12px; color:var(--accent);">Cosine [-1, 1]</span>
+          </div>
+
+          <label for="sentA">Sentence A</label>
+          <input type="text" id="sentA" value="A fluffy white cat napping in the backyard" style="margin-bottom:10px;"/>
+
+          <label for="sentB">Sentence B</label>
+          <input type="text" id="sentB" value="A small kitten sleeping on the garden lawn"/>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" onclick="applySimPreset('A doctor treated the sick patient at the hospital', 'A physician provided medical care inside the clinic')">Synonym match</button>
+            <button type="button" class="preset-btn" onclick="applySimPreset('The service works very well and reliably', 'The service does not work well at all')">Negation contrast</button>
+            <button type="button" class="preset-btn" onclick="applySimPreset('Python is a popular programming language', 'Orange sunsets reflect across the calm ocean')">Unrelated pair</button>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:16px;">
+            <button type="button" class="btn-primary" onclick="calcSimilarity(true)">Compute Similarity</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="margin:0;">Cosine Score</label>
+            <span id="simVal" class="mono" style="font-size:18px; font-weight:600; color:var(--accent);">--</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="simBar"></div></div>
+          <p id="simExpl" style="margin-top:10px; font-size:13.5px; color:var(--ink-secondary);">Enter two sentences to evaluate semantic similarity.</p>
+
+          <div style="margin-top:14px;">
+            <label>Shared Normalized Lemmas &amp; Semantic Axes</label>
+            <div class="code-box" id="sharedBox">Waiting for input...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <footer>
-    <p>Engineered by <a href="https://github.com/lithik-raj" target="_blank">Lithik Raj</a> • WordPiece Tokenization and 768-D L2 Vector Geometry</p>
+    Engineered by <a href="https://github.com/lithik-raj" target="_blank" rel="noopener">Lithik Raj B G</a> • Semantic Search, Corpus Matrix &amp; 768-D Vector Studio
   </footer>
 
   <script>
+    const lastOutputs = { rag: null, matrix: null, resume: null };
     let embedController = null;
     let simController = null;
-    let embedTimer = null;
-    let simTimer = null;
 
-    function createChip(text, subText, cls) {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        const target = document.getElementById(btn.dataset.tab);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    function makeChip(text, subText, cls) {
       const span = document.createElement('span');
-      span.className = cls;
+      span.className = 'chip' + (cls ? ' ' + cls : '');
       span.textContent = text;
       if (subText) {
         const sm = document.createElement('small');
-        sm.style.opacity = '0.65';
+        sm.style.opacity = '0.7';
         sm.style.marginLeft = '4px';
         sm.textContent = subText;
         span.appendChild(sm);
       }
       return span;
+    }
+
+    function appendHighlightedText(parent, text, spans) {
+      parent.textContent = '';
+      if (!spans || !spans.length) {
+        parent.textContent = text;
+        return;
+      }
+      let cursor = 0;
+      const sorted = [...spans].sort((a, b) => a[0] - b[0]);
+      sorted.forEach(([s, e]) => {
+        if (s > cursor) parent.appendChild(document.createTextNode(text.slice(cursor, s)));
+        const mk = document.createElement('mark');
+        mk.className = 'hl';
+        mk.textContent = text.slice(s, e);
+        parent.appendChild(mk);
+        cursor = Math.max(cursor, e);
+      });
+      if (cursor < text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+
+    function exportJsonResult(key) {
+      const data = lastOutputs[key];
+      if (!data) return;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nlp-${key}-result.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function applyRagPreset(kind) {
+      const qEl = document.getElementById('ragQuery');
+      const cEl = document.getElementById('ragCorpus');
+      if (kind === 'support') {
+        qEl.value = 'My authenticator app was wiped, how do I regain SSO access?';
+        cEl.value = [
+          'Employees who lost their MFA hardware or wiped an authenticator app should submit an Identity Reset request in SSO Recovery or contact the IT Security desk.',
+          'Expense reimbursement claims submitted before the 25th of the month are settled in the next payroll cycle.',
+          'Zero-trust VPN tunnels require valid client certificates signed by the internal PKI authority.',
+          'Annual wellness leave balances automatically carry forward up to 8 days per calendar year.'
+        ].join('\n\n');
+      } else if (kind === 'research') {
+        qEl.value = 'How does adversarial diffusion distillation reduce image sampling steps?';
+        cEl.value = [
+          'Adversarial Diffusion Distillation aligns student score predictions with a multi-step teacher network so SD-Turbo synthesizes coherent images in a single denoising step.',
+          'WordPiece subword tokenization splits rare vocabulary terms into deterministic root and suffix pieces bounded by CLS and SEP markers.',
+          'Low-Rank Adaptation injects trainable rank-decomposed matrices into transformer attention projections while keeping pretrained weights frozen.',
+          'PostgreSQL B-tree indexes accelerate selective range queries on timestamped student academic records.'
+        ].join('\n\n');
+      } else {
+        qEl.value = 'How can we speed up resume parsing latency on serverless deployments?';
+        cEl.value = [
+          'Stream extraction with pypdfium2 avoids exhaustive glyph bounding-box layout trees and cuts serverless PDF resume parsing latency below 50ms.',
+          'Precomputing normalized WordPiece vocab IDs and precompiled skill regex patterns reduces tokenization CPU overhead during concurrent web requests.',
+          'Vector databases combine approximate nearest neighbor HNSW indexes with scalar BM25 lexical filters for grounded Retrieval-Augmented Generation.',
+          'LoRA adapters freeze base diffusion UNet attention weights and fine-tune low-rank projection matrices to reduce VRAM consumption.'
+        ].join('\n\n');
+      }
+      runSemanticSearch();
+    }
+
+    async function runSemanticSearch() {
+      const query = document.getElementById('ragQuery').value.trim();
+      const corpus_text = document.getElementById('ragCorpus').value.trim();
+      const resultsEl = document.getElementById('ragResults');
+      const latEl = document.getElementById('ragLatency');
+      if (!query || !corpus_text) return;
+
+      const weights = {
+        bm25: parseFloat(document.getElementById('wBm25').value) || 0,
+        tfidf: parseFloat(document.getElementById('wTfidf').value) || 0,
+        dense: parseFloat(document.getElementById('wDense').value) || 0,
+      };
+      latEl.textContent = 'Searching...';
+      try {
+        const resp = await fetch('/api/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, corpus_text, weights }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Search failed');
+        lastOutputs.rag = data;
+
+        document.getElementById('ragDocCount').textContent = data.corpus_stats.num_documents;
+        document.getElementById('ragVocab').textContent = data.corpus_stats.vocab_size;
+        document.getElementById('ragConceptsCount').textContent = (data.query_concepts || []).length;
+        latEl.textContent = `${data.latency_ms}ms`;
+
+        resultsEl.textContent = '';
+        (data.results || []).forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'result-card';
+
+          const head = document.createElement('div');
+          head.className = 'result-card-head';
+          const left = document.createElement('div');
+          left.style.display = 'flex';
+          left.style.alignItems = 'center';
+          left.style.gap = '8px';
+          const rk = document.createElement('span');
+          rk.className = 'rank-tag';
+          rk.textContent = `#${item.rank}`;
+          const title = document.createElement('strong');
+          title.textContent = item.title;
+          left.appendChild(rk);
+          left.appendChild(title);
+
+          const sc = document.createElement('span');
+          sc.className = 'mono';
+          sc.style.fontWeight = '600';
+          sc.style.color = item.rank === 1 ? 'var(--ok)' : 'var(--ink)';
+          sc.textContent = `Hybrid ${(item.hybrid_score * 100).toFixed(1)}%`;
+
+          head.appendChild(left);
+          head.appendChild(sc);
+          card.appendChild(head);
+
+          const p = document.createElement('p');
+          p.style.fontSize = '13.5px';
+          p.style.color = 'var(--ink-secondary)';
+          appendHighlightedText(p, item.text, item.highlight_spans);
+          card.appendChild(p);
+
+          const metrics = document.createElement('div');
+          metrics.className = 'score-line';
+          metrics.textContent = `BM25: ${item.bm25_score.toFixed(3)} | TF-IDF: ${item.tfidf_cosine.toFixed(3)} | Dense 768-D: ${item.dense_cosine.toFixed(3)}`;
+          card.appendChild(metrics);
+
+          if ((item.matched_terms && item.matched_terms.length) || (item.shared_concepts && item.shared_concepts.length)) {
+            const chipRow = document.createElement('div');
+            chipRow.className = 'chips';
+            (item.matched_terms || []).forEach(t => chipRow.appendChild(makeChip(t, '', 'ok')));
+            (item.shared_concepts || []).forEach(c => chipRow.appendChild(makeChip(c, 'concept', 'accent')));
+            card.appendChild(chipRow);
+          }
+          resultsEl.appendChild(card);
+        });
+      } catch (err) {
+        latEl.textContent = 'Error';
+        resultsEl.textContent = err.message;
+      }
+    }
+
+    function applyMatrixPreset(kind) {
+      const box = document.getElementById('matrixCorpus');
+      if (kind === 'topics') {
+        box.value = [
+          'PyTorch deep neural networks train on parallel GPU tensors.',
+          'Neural network architectures execute tensor operations on GPUs.',
+          'A cute kitten sleeps peacefully on bright green backyard grass.',
+          'Stock market equity prices surged after quarterly reports.'
+        ].join('\n\n');
+      } else {
+        box.value = [
+          'How do I reset my corporate SSO password if my MFA device is lost?',
+          'My authenticator token is locked out; how can I regain SSO access?',
+          'A fluffy white kitten was resting peacefully on green backyard grass.',
+          'Vector search retrieves semantically aligned passages using dense embeddings.',
+          'What is the deadline for submitting quarterly reimbursement claims in finance?'
+        ].join('\n\n');
+      }
+      runMatrixAnalysis();
+    }
+
+    async function runMatrixAnalysis() {
+      const corpus_text = document.getElementById('matrixCorpus').value.trim();
+      const threshold = parseFloat(document.getElementById('dupThreshold').value) || 0.65;
+      const latEl = document.getElementById('matrixLatency');
+      if (!corpus_text) return;
+
+      latEl.textContent = 'Computing...';
+      try {
+        const resp = await fetch('/api/matrix', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ corpus_text, threshold }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Matrix calculation failed');
+        lastOutputs.matrix = data;
+
+        latEl.textContent = `${data.latency_ms}ms`;
+        document.getElementById('matMean').textContent = data.stats.mean_similarity.toFixed(3);
+        document.getElementById('matMax').textContent = data.stats.max_off_diagonal.toFixed(3);
+        document.getElementById('matClusters').textContent = `${data.stats.cluster_count} (${data.stats.duplicate_pair_count} pairs)`;
+
+        const wrap = document.getElementById('matrixTableWrap');
+        wrap.textContent = '';
+        const table = document.createElement('table');
+        table.className = 'sim-matrix';
+        const thead = document.createElement('thead');
+        const htr = document.createElement('tr');
+        htr.appendChild(document.createElement('th')).textContent = 'Doc';
+        data.labels.forEach(l => {
+          const th = document.createElement('th');
+          th.textContent = `D${l.index + 1}`;
+          th.title = l.snippet;
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        data.matrix.forEach((row, i) => {
+          const tr = document.createElement('tr');
+          const rowTh = document.createElement('th');
+          rowTh.textContent = `D${i + 1}: ${data.labels[i].snippet.slice(0, 30)}`;
+          tr.appendChild(rowTh);
+          row.forEach((val, j) => {
+            const td = document.createElement('td');
+            td.textContent = val.toFixed(2);
+            if (i === j) {
+              td.style.background = '#f1f5f9';
+              td.style.color = '#64748b';
+            } else if (val >= threshold) {
+              td.style.background = '#dcfce7';
+              td.style.color = '#14532d';
+              td.style.fontWeight = '600';
+            } else if (val >= 0.40) {
+              td.style.background = '#eff6ff';
+              td.style.color = '#1e3a8a';
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+
+        const cWrap = document.getElementById('clusterWrap');
+        cWrap.textContent = '';
+        if (!data.clusters.length) {
+          cWrap.appendChild(makeChip('No near-duplicate clusters above current threshold', '', 'ok'));
+        } else {
+          data.clusters.forEach(cl => {
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            const title = document.createElement('strong');
+            title.textContent = `Cluster #${cl.cluster_id} (mean cosine ${cl.mean_similarity.toFixed(3)})`;
+            card.appendChild(title);
+            const ul = document.createElement('p');
+            ul.style.fontSize = '13px';
+            ul.style.color = 'var(--ink-secondary)';
+            ul.style.marginTop = '4px';
+            ul.textContent = cl.snippets.join('  |  ');
+            card.appendChild(ul);
+            cWrap.appendChild(card);
+          });
+        }
+      } catch (err) {
+        latEl.textContent = 'Error';
+        document.getElementById('matrixTableWrap').textContent = err.message;
+      }
+    }
+
+    function applyResumePreset(role) {
+      const r = document.getElementById('resumeText');
+      const j = document.getElementById('jdText');
+      if (role === 'backend') {
+        r.value = 'Software Engineer proficient in Python, Flask, REST APIs, MySQL query indexing, Docker containers, unit testing with pytest, and Git workflows.';
+        j.value = 'Looking for a Python Backend Engineer with production FastAPI or Flask APIs, PostgreSQL or MySQL performance tuning, Redis caching, Docker, and automated CI/CD tests.';
+      } else {
+        r.value = 'Python Developer and AI Engineer experienced in FastAPI, Flask, scikit-learn, PyTorch, Hugging Face Transformers, RAG with FAISS, MySQL relational databases, Docker, GitHub Actions CI/CD, and serverless cloud deployment on Vercel.';
+        j.value = 'Hiring an AI/ML Software Engineer skilled in Python, Flask or FastAPI REST APIs, scikit-learn, NLP transformers, FAISS retrieval-augmented generation, MySQL, Kubernetes orchestration, and automated CI/CD testing.';
+      }
+      runResumeMatch();
+    }
+
+    async function runResumeMatch() {
+      const resume = document.getElementById('resumeText').value.trim();
+      const job_description = document.getElementById('jdText').value.trim();
+      const latEl = document.getElementById('resumeLatency');
+      if (!resume || !job_description) return;
+
+      latEl.textContent = 'Scoring...';
+      try {
+        const resp = await fetch('/api/resume-match', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ resume, job_description }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || 'Match failed');
+        lastOutputs.resume = data;
+
+        latEl.textContent = `${data.alignment_band} (${data.latency_ms}ms)`;
+        document.getElementById('resOverall').textContent = `${data.alignment_score}%`;
+        document.getElementById('resSem').textContent = `${data.semantic_similarity_pct}%`;
+        document.getElementById('resKey').textContent = `${data.keyword_coverage_pct}%`;
+        const bar = document.getElementById('resBar');
+        bar.style.width = `${Math.max(2, Math.min(100, data.alignment_score))}%`;
+        bar.style.background = data.alignment_score >= 70 ? 'var(--ok)' : data.alignment_score >= 45 ? 'var(--accent)' : 'var(--warn)';
+
+        const mEl = document.getElementById('resMatched');
+        const missEl = document.getElementById('resMissing');
+        const partEl = document.getElementById('resPartial');
+        mEl.textContent = '';
+        missEl.textContent = '';
+        partEl.textContent = '';
+
+        (data.matched_terms || []).forEach(t => mEl.appendChild(makeChip(t, '', 'ok')));
+        if (!mEl.children.length) mEl.appendChild(makeChip('No direct skill hits', '', 'warn'));
+        (data.missing_terms || []).forEach(t => missEl.appendChild(makeChip(t, '', 'err')));
+        if (!missEl.children.length) missEl.appendChild(makeChip('Zero missing JD terms', '', 'ok'));
+        (data.partial_matches || []).forEach(p => partEl.appendChild(makeChip(p.term, (p.related_concepts || []).join('/'), 'accent')));
+        if (!partEl.children.length) partEl.appendChild(makeChip('None', '', ''));
+      } catch (err) {
+        latEl.textContent = err.message;
+      }
     }
 
     function applySinglePreset(txt) {
@@ -391,30 +1099,17 @@
       calcSimilarity(true);
     }
 
-    async function tokenizeAndEmbed(immediate = false) {
+    async function tokenizeAndEmbed() {
       const text = document.getElementById('textInput').value.trim();
       const tokenList = document.getElementById('tokenList');
       const lemmaList = document.getElementById('lemmaList');
       const prepBox = document.getElementById('prepSummary');
       const idsMaskBox = document.getElementById('idsMaskBox');
       const box = document.getElementById('matrixBox');
-
-      if (!text) {
-        tokenList.textContent = '';
-        lemmaList.textContent = '';
-        document.getElementById('statTokCount').innerText = '0';
-        document.getElementById('statLemmaCount').innerText = '0';
-        document.getElementById('statEmbedTime').innerText = '--';
-        prepBox.innerText = 'Please enter text above to preprocess and encode.';
-        idsMaskBox.innerText = 'Waiting for valid input...';
-        box.innerText = 'Waiting for valid input...';
-        return;
-      }
+      if (!text) return;
 
       if (embedController) embedController.abort();
       embedController = new AbortController();
-      if (immediate) box.innerText = 'Encoding WordPiece tokens and 768-D unit vector...';
-
       const tClient = performance.now();
       try {
         const resp = await fetch('/api/embed', {
@@ -425,69 +1120,32 @@
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || 'Encoding failed');
-
-        const roundTripMs = (performance.now() - tClient).toFixed(1);
+        const rt = (performance.now() - tClient).toFixed(1);
         const prep = data.preprocessing || {};
 
-        document.getElementById('statTokCount').innerText = prep.token_count ?? data.tokens.length;
-        document.getElementById('statLemmaCount').innerText = prep.content_token_count ?? (prep.lemmas ? prep.lemmas.length : 0);
-        document.getElementById('statEmbedTime').innerText = `${data.latency_ms}ms (${roundTripMs}ms RT)`;
-
-        const concepts = (prep.detected_concepts && prep.detected_concepts.length)
-          ? prep.detected_concepts.join(', ')
-          : 'general lexical features';
-        prepBox.innerText =
-          `normalized: "${prep.normalized_text || ''}"\n` +
-          `negation_active: ${prep.has_negation} | semantic_axes: ${concepts}`;
+        document.getElementById('statTokCount').textContent = prep.token_count ?? data.tokens.length;
+        document.getElementById('statLemmaCount').textContent = prep.content_token_count ?? (prep.lemmas ? prep.lemmas.length : 0);
+        document.getElementById('statEmbedTime').textContent = `${data.latency_ms}ms (${rt}ms)`;
+        prepBox.textContent = `normalized: "${prep.normalized_text || ''}" | negation_active: ${prep.has_negation}`;
 
         lemmaList.textContent = '';
-        (prep.lemmas || []).forEach(lm => {
-          lemmaList.appendChild(createChip(lm, '', 'token-chip lemma'));
-        });
-
+        (prep.lemmas || []).forEach(lm => lemmaList.appendChild(makeChip(lm, '', 'accent')));
         tokenList.textContent = '';
-        data.tokens.forEach(tok => {
-          const cls = tok.is_special ? 'token-chip special' : 'token-chip';
-          const chip = createChip(tok.token, `#${tok.id}`, cls);
-          chip.title = `Vocab ID: ${tok.id}`;
-          tokenList.appendChild(chip);
-        });
-
-        idsMaskBox.innerText =
-          `input_ids:      [${(data.input_ids || []).join(', ')}]\n` +
-          `attention_mask: [${(data.attention_mask || []).join(', ')}]`;
-
-        box.innerText =
-          `shape=[1, ${data.dim}] | ||v||2=${data.l2_norm} | mean=${data.stats.mean} | std=${data.stats.std} | min=${data.stats.min} | max=${data.stats.max}\n` +
-          `[${data.vector_preview.join(', ')}, ... +${data.dim - data.vector_preview.length} dimensions]`;
+        data.tokens.forEach(tok => tokenList.appendChild(makeChip(tok.token, `#${tok.id}`, tok.is_special ? 'warn' : '')));
+        idsMaskBox.textContent = `input_ids: [${(data.input_ids || []).join(', ')}]\nattention_mask: [${(data.attention_mask || []).join(', ')}]`;
+        box.textContent = `shape=[1, ${data.dim}] | ||v||2=${data.l2_norm}\n[${data.vector_preview.join(', ')}, ... +${data.dim - data.vector_preview.length} dims]`;
       } catch (err) {
-        if (err.name === 'AbortError') return;
-        box.innerText = `Error: ${err.message}`;
+        if (err.name !== 'AbortError') box.textContent = `Error: ${err.message}`;
       }
     }
 
-    async function calcSimilarity(immediate = false) {
+    async function calcSimilarity() {
       const textA = document.getElementById('sentA').value.trim();
       const textB = document.getElementById('sentB').value.trim();
-      const valEl = document.getElementById('simVal');
-      const barEl = document.getElementById('simBar');
-      const explEl = document.getElementById('simExpl');
-      const sharedBox = document.getElementById('sharedBox');
-      const latEl = document.getElementById('simLatency');
-
-      if (!textA || !textB) {
-        valEl.innerText = '--';
-        barEl.style.width = '0%';
-        explEl.innerText = 'Both Sentence A and Sentence B are required.';
-        sharedBox.innerText = 'Waiting for both inputs...';
-        return;
-      }
+      if (!textA || !textB) return;
 
       if (simController) simController.abort();
       simController = new AbortController();
-      if (immediate) valEl.innerText = 'Computing...';
-
-      const tClient = performance.now();
       try {
         const resp = await fetch('/api/similarity', {
           method: 'POST',
@@ -497,64 +1155,27 @@
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || 'Similarity failed');
-
-        const roundTripMs = (performance.now() - tClient).toFixed(1);
-        const sim = data.cosine_similarity;
-        const pct = data.percentage;
-
-        valEl.innerText = `${sim.toFixed(4)} (${pct.toFixed(1)}%)`;
-        latEl.innerText = `${data.latency_ms}ms (${roundTripMs}ms RT)`;
-        barEl.style.width = `${Math.max(2, pct)}%`;
-        barEl.style.background = data.polarity_mismatch
-          ? 'var(--negative)'
-          : sim >= 0.65
-            ? 'var(--positive)'
-            : sim >= 0.35
-              ? 'var(--accent)'
-              : 'var(--warning)';
-
-        explEl.innerText = data.interpretation;
-        const tokText = (data.shared_tokens && data.shared_tokens.length) ? data.shared_tokens.join(', ') : 'none';
-        const conText = (data.shared_concepts && data.shared_concepts.length) ? data.shared_concepts.join(', ') : 'none';
-        sharedBox.innerText =
-          `shared_lemmas:   [${tokText}]\n` +
-          `shared_concepts: [${conText}]\n` +
-          `polarity_match:  ${data.polarity_mismatch ? 'OPPOSITE (negation contrast)' : 'ALIGNED'}`;
+        document.getElementById('simVal').textContent = `${data.cosine_similarity.toFixed(4)} (${data.percentage.toFixed(1)}%)`;
+        document.getElementById('simLatency').textContent = `${data.latency_ms}ms`;
+        const bar = document.getElementById('simBar');
+        bar.style.width = `${Math.max(2, data.percentage)}%`;
+        bar.style.background = data.polarity_mismatch ? 'var(--err)' : data.cosine_similarity >= 0.65 ? 'var(--ok)' : 'var(--accent)';
+        document.getElementById('simExpl').textContent = data.interpretation;
+        document.getElementById('sharedBox').textContent =
+          `shared_lemmas: [${(data.shared_tokens || []).join(', ') || 'none'}]\n` +
+          `shared_concepts: [${(data.shared_concepts || []).join(', ') || 'none'}]\n` +
+          `polarity_match: ${data.polarity_mismatch ? 'OPPOSITE' : 'ALIGNED'}`;
       } catch (err) {
-        if (err.name === 'AbortError') return;
-        valEl.innerText = 'Error';
-        explEl.innerText = err.message;
+        if (err.name !== 'AbortError') document.getElementById('simExpl').textContent = err.message;
       }
     }
 
-    document.getElementById('textInput').addEventListener('input', () => {
-      clearTimeout(embedTimer);
-      embedTimer = setTimeout(() => tokenizeAndEmbed(false), 260);
-    });
-    document.getElementById('textInput').addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        clearTimeout(embedTimer);
-        tokenizeAndEmbed(true);
-      }
-    });
-
-    ['sentA', 'sentB'].forEach(id => {
-      const el = document.getElementById(id);
-      el.addEventListener('input', () => {
-        clearTimeout(simTimer);
-        simTimer = setTimeout(() => calcSimilarity(false), 260);
-      });
-      el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          clearTimeout(simTimer);
-          calcSimilarity(true);
-        }
-      });
-    });
-
     window.addEventListener('DOMContentLoaded', () => {
-      tokenizeAndEmbed(true);
-      calcSimilarity(true);
+      runSemanticSearch();
+      runMatrixAnalysis();
+      runResumeMatch();
+      tokenizeAndEmbed();
+      calcSimilarity();
     });
   </script>
 </body>

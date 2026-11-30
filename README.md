@@ -1,87 +1,39 @@
-# ⚡ Text Preprocessing & 768-D Embedding Generation (Hugging Face)
+# Text Preprocessing, Semantic Retrieval & 768-D Embeddings Studio
 
 <p align="center">
-  <strong>NLP Tokenization and Dense Semantic Representation Pipeline powered by DistilBERT and PyTorch.</strong>
+  <strong>Applied NLP Representation, Hybrid RAG Search, Corpus Similarity Matrix, and Resume-JD Alignment Workbench.</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub Repo" /></a>
-  <a href="https://vercel.com/new/clone?repository-url=https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings"><img src="https://img.shields.io/badge/Deploy%20with-Vercel-black?style=for-the-badge&logo=vercel" alt="Deploy on Vercel" /></a>
-  <a href="https://text-preprocessing-and-embeddings.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Vercel%20Production-00ffc8?style=for-the-badge&logo=vercel" alt="Live Demo" /></a>
-  <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="License: MIT" />
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=flat-square&logo=pytorch&logoColor=white" />
-  <img src="https://img.shields.io/badge/Transformers-HuggingFace-FFD21E?style=flat-square&logo=huggingface&logoColor=black" />
-  <img src="https://img.shields.io/badge/Model-DistilBERT--Base-008080?style=flat-square" />
-  <img src="https://img.shields.io/badge/Dimension-768--D-6366F1?style=flat-square" />
+  <a href="https://text-preprocessing-and-embeddings.vercel.app"><img src="https://img.shields.io/badge/Live%20Demo-Vercel%20Production-1d4ed8?style=for-the-badge&logo=vercel" alt="Live Demo" /></a>
 </p>
 
 ---
 
-## 📌 Live Deployments & Quick Links
+## Live Application & Repository
 
 | Resource | Direct Link | Description |
 |---|---|---|
-| 🐙 **GitHub Repository** | [github.com/lithik-raj/Text_Preprocessing_and_Embeddings](https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings) | Source code, tokenizer pipeline, and notebooks |
-| ⚡ **Vercel 1-Click Deploy** | [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings) | Instant cloud web deployment |
-| 🌐 **Vercel Live Application** | [text-preprocessing-and-embeddings.vercel.app](https://text-preprocessing-and-embeddings.vercel.app) | Live interactive tokenization & similarity studio |
+| **GitHub Repository** | [github.com/lithik-raj/Text_Preprocessing_and_Embeddings](https://github.com/lithik-raj/Text_Preprocessing_and_Embeddings) | NLP preprocessing pipeline, semantic search engine & notebooks |
+| **Vercel Live Studio** | [text-preprocessing-and-embeddings.vercel.app](https://text-preprocessing-and-embeddings.vercel.app) | Live crisp white interactive NLP workbench |
 
 ---
 
-## 📖 Executive Summary
+## Core Interactive Capabilities
 
-Natural Language descriptions must be transformed into continuous, dense mathematical spaces before modern Generative AI systems (such as Text-to-Image models and semantic search engines) can interpret conceptual intent.
-
-This project implements an end-to-end **NLP Representation Pipeline** utilizing **DistilBERT (Distilled Bidirectional Encoder Representations from Transformers)**. Text prompts undergo cleaning, normalization, WordPiece tokenization with special boundary tokens (`[CLS]`, `[SEP]`), and forward pass through 6 multi-head self-attention transformer layers to produce rich, 768-dimensional contextual embeddings formatted as `torch.Size([1, 768])`.
-
----
-
-## 🧠 Pipeline Architecture
-
-```mermaid
-flowchart LR
-    InputText["Raw Text Prompt\n'a cute white cat on green grass'"] --> Cleaner["Text Normalization\n(Lowercasing, Cleaning)"]
-    Cleaner --> Tokenizer["DistilBERT Tokenizer\n(WordPiece Subwords)"]
-    Tokenizer --> InputIDs["Input IDs & Attention Masks\n[CLS] + Tokens + [SEP]"]
-    InputIDs --> Transformer["DistilBERT Backbone\n(6 Transformer Blocks, 768-D)"]
-    Transformer --> Pooler["Mean / CLS Pooling\n(Context Condensation)"]
-    Pooler --> VectorOutput["Dense Vector Tensor\ntorch.Size([1, 768])"]
-    VectorOutput --> Downstream["Downstream Text-to-Image / CLIP Alignment"]
-```
+1. **Semantic Passage Search & RAG Retriever (`/api/search`)**: Ranks multi-document corpus chunks using configurable hybrid BM25 + TF-IDF + 768-D WordPiece dense vector similarity, with matched term highlights and JSON export.
+2. **Pairwise Corpus Similarity & Duplicate Detector (`/api/matrix`)**: Generates an interactive `N x N` cosine similarity heatmap matrix and detects near-duplicate clusters across clauses or FAQs.
+3. **Resume vs Job Description Alignment (`/api/resume-match`)**: Evaluates semantic vector fit, keyword coverage, matched skills, missing requirements, and conceptually related concepts.
+4. **WordPiece Tokenizer & 768-D Vector Inspector (`/api/embed`, `/api/similarity`)**: Normalizes contractions and punctuation, maps DistilBERT WordPiece vocabulary IDs with `[CLS]`/`[SEP]` boundaries and attention masks, and computes pairwise negation-aware cosine similarity.
 
 ---
 
-## Live Interactive Studio
-
-Use the **NLP Embedding Studio** live on Vercel to tokenize arbitrary sentences via WordPiece subwords, inspect normalized 768-D semantic feature vectors, and compute pairwise cosine similarity in real time without static specimen placeholders.
-
----
-
-## 🚀 Execution & Colab Reproduction
+## Execution & Notebooks
 
 1. Open `Text_Embedding_Pipeline_HuggingFace.ipynb` in [Google Colab](https://colab.research.google.com).
-2. Install requirements:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Run all cells to observe tokenization, hidden-state extraction, and vector normalization.
+2. Install requirements: `pip install -r requirements.txt`.
+3. Run locally with `python app.py` and visit `http://127.0.0.1:5000`.
 
----
-
-## ☁️ Vercel Web Deployment
-
-This repository includes an interactive **NLP Embedding Studio** featuring a live in-browser WordPiece tokenizer, 768-D tensor matrix visualization, and a real-time Semantic Cosine Similarity calculator.
-
-1. Open **[vercel.com/new](https://vercel.com/new)**
-2. Select `Text_Preprocessing_and_Embeddings`
-3. Click **Deploy**!
-
----
-
-## 📄 License & Author
-
-- **Author**: [Lithik Raj](https://github.com/lithik-raj)
+- **Author**: [Lithik Raj B G](https://github.com/lithik-raj)
 - **License**: [MIT](LICENSE)
