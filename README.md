@@ -54,12 +54,9 @@ flowchart LR
 
 ---
 
-## 🖼️ Sample Outputs & Visualizations
+## Live Interactive Studio
 
-| Feline Context Sample | Sunset Context Sample |
-|:---:|:---:|
-| ![Cat Sample](output_cat.png) | ![Sunset Sample](output_sunset.png) |
-| *768-D Vector: Feline entity alignment* | *768-D Vector: Atmospheric color spectrum* |
+Use the **NLP Embedding Studio** live on Vercel to tokenize arbitrary sentences via WordPiece subwords, inspect normalized 768-D semantic feature vectors, and compute pairwise cosine similarity in real time without static specimen placeholders.
 
 ---
 
